@@ -11,4 +11,8 @@ Aplikasi log litologi dengan logo dan tema yang bisa diganti, ekspor PDF dan Exc
 - Tebal = To − From.
 - From dikosongkan berarti mengikuti To lapisan sebelumnya (lapisan 1 mulai 0).
 
-Data tersimpan di browser. Setelah mengubah file, naikkan versi `lithology-v1` di sw.js.
+Data tersimpan di browser. Setelah mengubah file, naikkan versi `lithology-v2` di sw.js.
+
+Foto maksimal 5 (kamera atau upload). Logo dan tema diatur lewat ikon gear.
+
+create by Jim
