@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>LITHOLOGY</title><link rel="manifest" href="manifest.json"><link rel="icon" href="icon.png">
+<style>
+:root{--c:#2e3192;--bg:#eef0f3;--card:#fff;--ink:#14161f;--line:#c3c7d3}
+:root.dark{--bg:#14161c;--card:#20232c;--ink:#eceef5;--line:#434858}
+*{box-sizing:border-box}body{margin:0;font:15px Arial,sans-serif;background:var(--bg);color:var(--ink)}
+header{background:var(--c);color:#fff;padding:10px 14px;display:flex;gap:12px;align-items:center}
+header img{height:56px;background:#fff;padding:3px}h1{margin:0;font-size:24px}
+main{max-width:860px;margin:auto;padding:10px}h2{font-size:17px;border-bottom:3px solid var(--c);padding-bottom:4px}
+.card{background:var(--card);border:1px solid var(--line);border-left:10px solid var(--c);padding:10px;margin-bottom:8px}
+.g{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:8px}label{font-size:12px;display:block}
+input,select{width:100%;padding:8px;font:inherit;border:1px solid var(--line);background:var(--card);color:var(--ink)}
+input[type=color]{height:38px;padding:2px}
+button{font:inherit;font-weight:700;padding:10px 14px;border:0;background:var(--c);color:#fff;margin:4px 4px 4px 0;cursor:pointer}
+canvas{width:100%;display:block;margin-bottom:8px;border:1px solid var(--line)}
+.r{display:grid;grid-template-columns:44px 1fr 1fr 80px;gap:6px;align-items:end;margin:6px 0}.r b{padding-bottom:9px}.r output{padding-bottom:9px;text-align:right;font-weight:700}
+</style></head><body>
+<header><img id="logo" alt="Logo perusahaan"><h1>LITHOLOGY</h1></header>
+<main>
+<h2>Tampilan</h2>
+<div class="g"><label>Ganti logo<input type="file" id="file" accept="image/*"></label><label>Warna tema<input type="color" id="color"></label><label>Mode<select id="mode"><option value="">Terang</option><option value="dark">Gelap</option></select></label></div>
+<h2>Data lubang bor</h2><div class="g" id="info"></div>
+<h2>Bagian 1: Kedalaman dan lapisan</h2><div id="layers"></div><button id="add">Tambah lapisan</button>
+<h2>Bagian 2: Hasil</h2><div id="pages"></div>
+<button id="pdf">Ekspor PDF</button><button id="xls">Ekspor Excel</button><button id="reset">Hapus semua data</button>
+</main>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/exceljs/4.4.0/exceljs.min.js"></script>
+<script src="app.js"></script>
+</body></html>
