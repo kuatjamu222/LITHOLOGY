@@ -5,7 +5,7 @@
 :root{--c:#2e3192;--bg:#eef0f3;--card:#fff;--ink:#14161f;--line:#c3c7d3}
 :root.dark{--bg:#14161c;--card:#20232c;--ink:#eceef5;--line:#434858}
 *{box-sizing:border-box}body{margin:0;font:15px Arial,sans-serif;background:var(--bg);color:var(--ink)}
-header{background:var(--c);color:#fff;padding:10px 14px;display:flex;gap:12px;align-items:center}
+header{position:sticky;top:0;z-index:6;background:var(--c);color:#fff;padding:10px 14px;display:flex;gap:12px;align-items:center}
 header img{height:56px;background:#fff;padding:3px}h1{margin:0;font-size:22px;flex:1}#gear{font-size:28px;background:none;margin:0}dialog{width:min(340px,92vw);background:var(--card);color:var(--ink);border:2px solid var(--c)}dialog label{margin-bottom:10px}footer{text-align:center;padding:16px;font-size:13px}.ph img{width:100%;height:100px;object-fit:contain}
 main{max-width:860px;margin:auto;padding:10px}h2{font-size:17px;border-bottom:3px solid var(--c);padding-bottom:4px}
 .card{background:var(--card);border:1px solid var(--line);border-left:10px solid var(--c);padding:10px;margin-bottom:8px}
@@ -15,17 +15,20 @@ input[type=color]{height:38px;padding:2px}
 button{font:inherit;font-weight:700;padding:10px 14px;border:0;background:var(--c);color:#fff;margin:4px 4px 4px 0;cursor:pointer}
 canvas{width:100%;display:block;margin-bottom:8px;border:1px solid var(--line)}
 .r{display:grid;grid-template-columns:44px 1fr 1fr 80px;gap:6px;align-items:end;margin:6px 0}.r b{padding-bottom:9px}.r output{padding-bottom:9px;text-align:right;font-weight:700}
+.tab{display:none}.tab.on{display:block}body{padding-bottom:70px}
+nav{position:fixed;left:0;right:0;bottom:0;z-index:6;display:flex;background:var(--card);border-top:3px solid var(--c)}nav button{flex:1;margin:0;background:none;color:var(--ink);padding:14px 2px;font-size:13px}nav button.on{background:var(--c);color:#fff}
+.sub{display:grid;grid-template-columns:1.3fr .8fr 1.5fr 40px;gap:4px;margin:4px 0}.sub button{margin:0;padding:6px}
 </style></head><body>
 <header><img id="logo" alt="Logo perusahaan"><h1>LITHOLOGY</h1><button id="gear" aria-label="Pengaturan">⚙</button></header>
-<dialog id="set"><h2>Pengaturan</h2><label>Ganti logo<input type="file" id="file" accept="image/*"></label><button id="logoReset">Logo bawaan</button><label>Warna tema<input type="color" id="color"></label><label>Mode<select id="mode"><option value="">Terang</option><option value="dark">Gelap</option></select></label><button id="close">Selesai</button></dialog>
+<dialog id="set"><h2>Pengaturan</h2><label>Ganti logo<input type="file" id="file" accept="image/*"></label><button id="logoReset">Logo bawaan</button><label>Warna tema<input type="color" id="color"></label><label>Mode<select id="mode"><option value="">Terang</option><option value="dark">Gelap</option></select></label><button id="reset">Hapus semua data</button><button id="close">Selesai</button></dialog>
 <main>
-<h2>Keterangan lubang bor</h2><div id="info"></div>
-<h2>Bagian 1: Kedalaman dan lapisan</h2><div class="g" id="pipe"></div><div id="layers"></div><button id="add">Tambah lapisan</button>
-<h2>Foto (1 sampai 5)</h2><button id="cam">Ambil foto</button><button id="gal">Upload foto</button><input type="file" id="camIn" accept="image/*" capture="environment" hidden><input type="file" id="galIn" accept="image/*" multiple hidden><div id="msg"></div><div class="g" id="photos"></div>
-<h2>Bagian 2: Hasil</h2><div id="pages"></div>
-<button id="pdf">Ekspor PDF</button><button id="xls">Ekspor Excel</button><button id="reset">Hapus semua data</button>
+<section class="tab on" id="t1"><h2>1. Keterangan lubang bor</h2><div id="info"></div></section>
+<section class="tab" id="t2"><h2>2. Kedalaman lapisan</h2><div class="g" id="pipe"></div><div id="layers"></div><button id="add">Tambah lapisan</button></section>
+<section class="tab" id="t3"><h2>3. Foto dokumentasi (1 sampai 5)</h2><button id="cam">Ambil foto</button><button id="gal">Upload foto</button><input type="file" id="camIn" accept="image/*" capture="environment" hidden><input type="file" id="galIn" accept="image/*" multiple hidden><div id="msg"></div><div class="g" id="photos"></div></section>
+<section class="tab" id="t4"><h2>4. Hasil</h2><button id="pdf">Ekspor PDF</button><button id="xls">Ekspor Excel</button><div id="pages"></div></section>
 </main>
 <footer>create by Jim</footer>
+<nav id="nav"><button data-t="t1" class="on">Keterangan</button><button data-t="t2">Kedalaman</button><button data-t="t3">Foto</button><button data-t="t4">Hasil</button></nav>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/exceljs/4.4.0/exceljs.min.js"></script>
 <script src="app.js"></script>
