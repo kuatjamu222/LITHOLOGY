@@ -1,30 +1,30 @@
 const L={Soil:['SO','#ff8000','^'],Clay:['CL','#9ccc65','┬'],Claystone:['CS','#00e600','┬'],Silt:['SL','#b3e5fc','··'],Siltstone:['ST','#81d4fa','··'],Sand:['SD','#fff9c4','·'],Sandstone:['SS','#ffff00','•'],Gravel:['GR','#bdbdbd','o'],Conglomerate:['CG','#d7a86e','o'],Shale:['SH','#9e9e9e','≡'],Mudstone:['MS','#c8b79a','—'],'Carbonaceous shale':['CB','#78909c','≡'],'Coaly clay':['CC','#6d4c41','▪'],Coal:['CO','#000000',''],Limestone:['LS','#80deea','┼'],Tuff:['TF','#e1bee7','v']};
 const layer=(lit,n,s,desc='',met='OH',got='')=>({lit,fn:'',fs:'',n,s,desc,met,got});
-const fresh=()=>({color:'#2e3192',mode:'',logo:'logo.png',photos:[],info:{location:'',hole:'',rig:'',unit:'',start:'',end:'',ge:'',gn:'',gz:'',se:'',sn:'',sz:'',method:'OPEN HOLE',depth:'',driller:'',well:'',azi:'0',dip:'90°',vendor:'',rec:'',bit:0.15,pipe:1.5,scale:''},layers:[layer('Soil',2,0.1)]});
+const fresh=()=>({color:'#2e3192',mode:'',logo:'logo.png',photos:[],info:{location:'',hole:'',rig:'',unit:'',start:'',end:'',ge:'',gn:'',gz:'',se:'',sn:'',sz:'',method:'OPEN HOLE',depth:'',driller:'',well:'',azi:'0',dip:'90°',vendor:'',rec:'',bit:0.15,pipe:1.5,barrel:1.5,scale:''},layers:[layer('Soil',2,0.1)]});
 const demo=fresh();demo.layers=[layer('Soil',2,0.1,'Yellowish brown, soft'),layer('Claystone',5,0.65,'Light grey, soft, sandy'),layer('Sandstone',9,0.4,'Yellowish grey, medium hard'),layer('Coal',10,0.9,'Black, hard, dull','CR',0.85)];demo.layers[3].subs=[{lit:'Coal',t:0.55,desc:'Black, hard, dull'},{lit:'Carbonaceous shale',t:0.3,desc:'Dark grey, soft'}];
 let D=demo;try{const s=JSON.parse(localStorage.getItem('lithology'));if(s&&s.layers){const b=fresh();D={...b,...s,info:{...b.info,location:s.info.loc||'',...s.info}}}}catch(e){}
 function norm(){D.layers.forEach(l=>{if(l.met=='CR'&&!l.subs)l.subs=[{lit:l.lit,t:l.got||'',desc:l.desc||''}]})}
 norm();
 const $=i=>document.getElementById(i),f2=n=>n.toFixed(2),esc=s=>String(s??'').replace(/[&<>"]/g,c=>'&#'+c.charCodeAt(0)+';');
-const depth=(n,s)=>+D.info.bit+D.info.pipe*n-s;
+const depth=(n,s,cr)=>{const b=+D.info.bit||0,p=+D.info.pipe||0,r=+D.info.barrel||0;return cr&&n>=1?b+p*(n-1)+(r-b)-s:b+p*n-s};
 function calc(){let prev=0,run=0;return D.layers.map((l,i)=>{
- const manual=l.fn!=='',from=manual?depth(+l.fn,+l.fs):prev,to=depth(+l.n,+l.s);prev=to;
- const met=l.met=='CR'?'CR':'OH';if(met=='CR')run++;const th=to-from;
+ const met=l.met=='CR'?'CR':'OH',cr=met=='CR',manual=l.fn!=='',from=manual?depth(+l.fn,+l.fs,cr):prev,to=depth(+l.n,+l.s,cr);prev=to;if(cr)run++;const th=to-from;
  const subs=met=='CR'?(l.subs||[]).map(x=>({lit:x.lit,t:+x.t||0,desc:x.desc||''})):[];
  const real=subs.filter(x=>x.lit!='Core loss'),got=real.reduce((a,x)=>a+x.t,0);
  return {...l,i,manual,from,to,th,met,subs,got,loss:Math.max(0,th-got),run:met=='CR'?run:'',lit:met=='CR'?([...new Set(real.map(x=>x.lit))].join(' / ')||'-'):l.lit,desc:met=='CR'?subs.map(x=>x.desc).filter(Boolean).join('; '):l.desc,rec:met=='CR'&&th>0?Math.min(100,got/th*100):0,bad:to<=from}})}
 const maxD=()=>Math.max(1,+D.info.depth||0,...calc().map(r=>r.to));
 function scaleOf(){const s=+D.info.scale;if(s>0)return s;for(const x of [50,100,200,250,500,1000,2000])if(maxD()*3000/x<=780)return x;return 2000}
-function avgRec(){const c=calc().filter(r=>r.met=='CR'&&r.th>0),a=c.reduce((t,r)=>t+r.th,0);return a?f2(c.reduce((t,r)=>t+r.got,0)/a*100)+' %':''}
+function avgParts(){const c=calc().filter(r=>r.met=='CR'&&r.th>0);return {tr:c.reduce((t,r)=>t+r.got,0),tn:c.reduce((t,r)=>t+r.th,0)}}
+function avgRec(){const {tr,tn}=avgParts();return tn?f2(tr/tn*100)+' %':''}
 const G=[['Umum',[['location','LOCATION'],['hole','HOLE ID'],['rig','RIG ID'],['unit','TYPE UNIT'],['start','STARTED DATE','date'],['end','COMPLETED DATE','date']]],
 ['FROM GPS',[['ge','E'],['gn','N'],['gz','ELV']]],['FROM SURVEY',[['se','E'],['sn','N'],['sz','ELV']]],
 ['Pengeboran',[['method','METHODE DRILL'],['depth','DRILLING DEPTH'],['driller','DRILLER'],['well','WELLSITE'],['azi','AZIMUTH DRILL'],['dip','DIP DRILL']]],
-['Vendor',[['vendor','VENDOR DRILL'],['rec','AVERAGE CORE REC']]]];
+['Vendor',[['vendor','VENDOR DRILL'],['rec','AVERAGE CORE REC (kosong = otomatis)']]]];
 const field=([k,t,y])=>`<label>${t}<input data-k="${k}" type="${y||'text'}" step="any" value="${esc(D.info[k])}"${k=='depth'?' placeholder="otomatis"':''}></label>`;
 function build(){
  $('color').value=D.color;$('mode').value=D.mode;
  $('info').innerHTML=G.map(([t,l])=>`<div class="card"><b>${t}</b><div class="g">${l.map(field).join('')}</div></div>`).join('');
- $('pipe').innerHTML=field(['bit','Mata bor (m)','number'])+field(['pipe','Panjang pipa (m)','number'])+field(['scale','Skala 1 : (kosong = otomatis)','number']);
+ $('pipe').innerHTML=field(['bit','Mata bor (m)','number'])+field(['pipe','Panjang pipa (m)','number'])+field(['barrel','Pipa core barrel (m), pengganti 1 pipa saat coring','number'])+field(['scale','Skala 1 : (kosong = otomatis)','number']);
  thumbs();
  const num=(i,k,v,t,p='')=>`<label>${t}<input type="number" step="any" min="0" data-i="${i}" data-k="${k}" value="${esc(v)}" placeholder="${p}"></label>`;
  $('layers').innerHTML=D.layers.map((l,i)=>{const cr=l.met=='CR',opts=(a,v)=>a.map(n=>`<option${n==v?' selected':''}>${n}</option>`).join('');
@@ -110,11 +110,12 @@ function draw(){pages=render();$('pages').replaceChildren(...pages)}
 function update(){
  document.documentElement.style.setProperty('--c',D.color);document.documentElement.className=D.mode;
  calc().forEach(r=>{$('f'+r.i).textContent=f2(r.from)+' m';$('t'+r.i).textContent=f2(r.to)+' m';$('w'+r.i).textContent=r.bad?'Periksa data: To harus lebih dalam dari From.':r.met=='CR'?`Kemajuan (run) ${f2(r.th)} m, core didapat ${f2(r.got)} m, core loss ${f2(r.loss)} m, recovery ${f2(r.rec)}%, hilang ${f2(100-r.rec)}%`+(r.got>r.th+1e-6?' (core melebihi kemajuan, periksa)':''):''});
- $('logo').style.visibility='visible';$('logo').src=D.logo;const rc=document.querySelector('[data-k=rec]');if(rc)rc.placeholder=avgRec()||'otomatis';if(img.getAttribute('src')!==D.logo)img.src=D.logo;
+ $('logo').style.visibility='visible';$('logo').src=D.logo;const {tr,tn}=avgParts();$('avg').innerHTML='<b>Average Core Recovery</b><br>'+(tn?`Total recovery ${f2(tr)} m ÷ Total run ${f2(tn)} m × 100 = <b>${f2(tr/tn*100)} %</b>`:'Belum ada lapisan coring.');$('scNote').textContent='Skala dipakai: 1 : '+scaleOf()+(+D.info.scale>0?'':' (otomatis)');const rc=document.querySelector('[data-k=rec]');if(rc)rc.placeholder=avgRec()||'otomatis';if(img.getAttribute('src')!==D.logo)img.src=D.logo;
  try{localStorage.setItem('lithology',JSON.stringify(D))}catch(e){}
  clearTimeout(timer);timer=setTimeout(draw,200);
 }
 $('info').oninput=e=>{D.info[e.target.dataset.k]=e.target.value;update()};
+$('pipe').oninput=$('info').oninput;
 $('layers').oninput=e=>{const d=e.target.dataset,l=D.layers[d.i];if(!l)return;if(d.j!==undefined)l.subs[d.j][d.k]=e.target.value;else l[d.k]=e.target.value;if(d.k=='met'){norm();build()}update()};
 $('layers').onclick=e=>{const d=e.target.dataset;if(d.del!==undefined)D.layers.splice(d.del,1);else if(d.delsub!==undefined){const [i,j]=d.delsub.split(',');D.layers[i].subs.splice(j,1)}else if(d.addsub!==undefined)D.layers[d.addsub].subs.push({lit:'Claystone',t:'',desc:''});else return;build();update()};
 $('add').onclick=()=>{const p=D.layers.at(-1);D.layers.push(layer('Claystone',p?+p.n+1:1,0));build();update()};
@@ -125,13 +126,13 @@ const name=x=>`LITHOLOGY_${D.info.hole||'log'}.${x}`;
 $('pdf').onclick=()=>{draw();const d=new jspdf.jsPDF({format:'a4'});pages.forEach((p,i)=>{if(i)d.addPage();d.addImage(p.toDataURL('image/jpeg',.92),'JPEG',0,0,210,297)});d.save(name('pdf'))};
 $('xls').onclick=async()=>{
  draw();const wb=new ExcelJS.Workbook(),a=wb.addWorksheet('Bagian 1'),b=wb.addWorksheet('Bagian 2'),g=wb.addWorksheet('Gambar Log'),rows=calc();
- a.addRow(['','Mata Bor','Panjang Pipa','Total Pipa','Sisa Masuk Pipa (Gantung)','Total Kedalaman','Lapisan Batuan']);
- a.addRow(['','(m)','(m)','(buah)','(m)','(m)']);
+ a.addRow(['','Mata Bor','Panjang Pipa','Total Pipa','Sisa Masuk Pipa (Gantung)','Total Kedalaman','Lapisan Batuan','Pipa Core Barrel (Coring)']);
+ a.addRow(['','(m)','(m)','(buah)','(m)','(m)','','(m)']);
  b.addRow(['No','From','To','Thicknes','Lithology','Description','Metode','Run','Core didapat (m)','Core Recovery (%)','Core Hilang (%)']);
- const info=wb.addWorksheet('Keterangan');G.forEach(([t,l])=>l.forEach(([k,n])=>info.addRow([t=='Umum'||t=='Pengeboran'||t=='Vendor'?n:t+' '+n,D.info[k]])));info.getColumn(1).width=24;info.getColumn(2).width=30;
- const bit=+D.info.bit,pipe=+D.info.pipe;let prevTo=0;
+ const info=wb.addWorksheet('Keterangan');G.forEach(([t,l])=>l.forEach(([k,n])=>info.addRow([t=='Umum'||t=='Pengeboran'||t=='Vendor'?n:t+' '+n,D.info[k]])));info.getColumn(1).width=24;info.getColumn(2).width=30;const cro=rows.filter(r=>r.met=='CR'),trr=cro.reduce((t,r)=>t+r.got,0),tnn=cro.reduce((t,r)=>t+r.th,0);info.addRow(['Total recovery (m)',{formula:"SUM('Bagian 2'!I2:I500)",result:trr}]);info.addRow(['Total run (m)',{formula:`SUMIF('Bagian 2'!G2:G500,"Coring",'Bagian 2'!D2:D500)`,result:tnn}]);const ar=info.rowCount;info.addRow(['Average Core Recovery (%)',{formula:`IF(B${ar}>0,B${ar-1}/B${ar}*100,0)`,result:tnn?trr/tnn*100:0}]);
+ const bit=+D.info.bit,pipe=+D.info.pipe,barrel=+D.info.barrel||0;let prevTo=0;
  rows.forEach(r=>{
-  const put=(label,n,s,val)=>{const k=a.rowCount+1;a.addRow([label,bit,pipe,n,s,{formula:`B${k}+(C${k}*D${k})-E${k}`,result:val},label=='To'?r.lit:'']);return k};
+  const put=(label,n,s,val)=>{const k=a.rowCount+1,cr=r.met=='CR';a.addRow([label,bit,pipe,n,s,{formula:cr?`B${k}+C${k}*(D${k}-1)+(H${k}-B${k})-E${k}`:`B${k}+(C${k}*D${k})-E${k}`,result:val},label=='To'?r.lit:'',cr?barrel:'']);return k};
   const fk=r.manual?put('From',+r.fn,+r.fs,r.from):0,tk=put('To',+r.n,+r.s,r.to),k=b.rowCount+1;
   const from=fk?{formula:`'Bagian 1'!F${fk}`,result:r.from}:prevTo?{formula:`C${k-1}`,result:r.from}:0;
   b.addRow([r.i+1,from,{formula:`'Bagian 1'!F${tk}`,result:r.to},{formula:`C${k}-B${k}`,result:r.th},{formula:`'Bagian 1'!G${tk}`,result:r.lit},r.desc,r.met=='CR'?'Coring':'Open hole',r.run,r.met=='CR'?r.got:'',r.met=='CR'?{formula:`IF(D${k}>0,I${k}/D${k}*100,0)`,result:r.rec}:'',r.met=='CR'?{formula:`100-J${k}`,result:100-r.rec}:'']);
@@ -139,7 +140,7 @@ $('xls').onclick=async()=>{
  });
  const sc2=wb.addWorksheet('Coring');sc2.addRow(['Run','From (m)','To (m)','Lithology / Core loss','Tebal (m)','Description']);rows.filter(r=>r.met=='CR').forEach(r=>{let cum=+r.from;const list=r.subs.map(x=>({...x})),u=list.reduce((q,x)=>q+x.t,0);if(u<r.th-1e-6)list.push({lit:'Core loss',t:r.th-u,desc:''});list.forEach(x=>{sc2.addRow([r.run,cum,cum+x.t,x.lit,x.t,x.desc]);cum+=x.t})});sc2.getRow(1).font={bold:true};sc2.columns.forEach((c,i)=>c.width=[8,12,12,22,12,50][i]);
  const argb='FFFFFFFF',thin={style:'thin'};
- for(const [s,w,h] of [[a,[8,12,14,12,28,18,18],2],[b,[6,12,12,12,18,50,12,8,16,18,16],1]]){
+ for(const [s,w,h] of [[a,[8,12,14,12,28,18,18,22],2],[b,[6,12,12,12,18,50,12,8,16,18,16],1]]){
   s.columns.forEach((c,i)=>c.width=w[i]);s.views=[{state:'frozen',ySplit:h}];
   s.eachRow((row,n)=>row.eachCell({includeEmpty:true},c=>{c.font={name:'Arial',bold:n<=h,color:{argb:'FF000000'}};c.border={top:thin,bottom:thin,left:thin,right:thin};c.alignment={horizontal:'center',vertical:'middle',wrapText:true};if(n<=h)c.fill={type:'pattern',pattern:'solid',fgColor:{argb}};else if(typeof c.value!='string')c.numFmt='0.00'}));
   s.pageSetup={paperSize:9,orientation:'landscape',fitToPage:true,fitToWidth:1,fitToHeight:0};

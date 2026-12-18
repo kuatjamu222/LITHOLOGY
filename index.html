@@ -22,8 +22,8 @@ nav{position:fixed;left:0;right:0;bottom:0;z-index:6;display:flex;background:var
 <header><img id="logo" alt="Logo perusahaan"><h1>LITHOLOGY</h1><button id="gear" aria-label="Pengaturan">⚙</button></header>
 <dialog id="set"><h2>Pengaturan</h2><label>Ganti logo<input type="file" id="file" accept="image/*"></label><button id="logoReset">Logo bawaan</button><label>Warna tema<input type="color" id="color"></label><label>Mode<select id="mode"><option value="">Terang</option><option value="dark">Gelap</option></select></label><button id="reset">Hapus semua data</button><button id="close">Selesai</button></dialog>
 <main>
-<section class="tab on" id="tab1"><h2>1. Keterangan lubang bor</h2><div id="info"></div></section>
-<section class="tab" id="tab2"><h2>2. Kedalaman lapisan</h2><div class="g" id="pipe"></div><div id="layers"></div><button id="add">Tambah lapisan</button></section>
+<section class="tab on" id="tab1"><h2>1. Keterangan lubang bor</h2><div id="info"></div><div class="card" id="avg"></div></section>
+<section class="tab" id="tab2"><h2>2. Kedalaman lapisan</h2><div class="g" id="pipe"></div><p id="scNote"></p><div id="layers"></div><button id="add">Tambah lapisan</button></section>
 <section class="tab" id="tab3"><h2>3. Foto dokumentasi (1 sampai 5)</h2><button id="cam">Ambil foto</button><button id="gal">Upload foto</button><input type="file" id="camIn" accept="image/*" capture="environment" hidden><input type="file" id="galIn" accept="image/*" multiple hidden><div id="msg"></div><div class="g" id="photos"></div></section>
 <section class="tab" id="tab4"><h2>4. Hasil</h2><button id="pdf">Ekspor PDF</button><button id="xls">Ekspor Excel</button><div id="pages"></div></section>
 </main>
