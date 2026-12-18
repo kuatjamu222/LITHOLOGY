@@ -6,7 +6,7 @@ let D=demo;try{const s=JSON.parse(localStorage.getItem('lithology'));if(s&&s.lay
 function norm(){D.layers.forEach(l=>{if(l.met=='CR'&&!l.subs)l.subs=[{lit:l.lit,t:l.got||'',desc:l.desc||''}]})}
 norm();
 const $=i=>document.getElementById(i),f2=n=>n.toFixed(2),esc=s=>String(s??'').replace(/[&<>"]/g,c=>'&#'+c.charCodeAt(0)+';');
-const depth=(n,s,cr)=>{const b=+D.info.bit||0,p=+D.info.pipe||0,r=+D.info.barrel||0;return cr&&n>=1?b+p*(n-1)+(r-b)-s:b+p*n-s};
+const depth=(n,s,cr)=>{const b=+D.info.bit||0,p=+D.info.pipe||0,r=+D.info.barrel||0;return cr&&n>=1?p*(n-1)+(r-b)-s:b+p*n-s};
 function calc(){let prev=0,run=0;return D.layers.map((l,i)=>{
  const met=l.met=='CR'?'CR':'OH',cr=met=='CR',manual=l.fn!=='',from=manual?depth(+l.fn,+l.fs,cr):prev,to=depth(+l.n,+l.s,cr);prev=to;if(cr)run++;const th=to-from;
  const subs=met=='CR'?(l.subs||[]).map(x=>({lit:x.lit,t:+x.t||0,desc:x.desc||''})):[];
@@ -132,7 +132,7 @@ $('xls').onclick=async()=>{
  const info=wb.addWorksheet('Keterangan');G.forEach(([t,l])=>l.forEach(([k,n])=>info.addRow([t=='Umum'||t=='Pengeboran'||t=='Vendor'?n:t+' '+n,D.info[k]])));info.getColumn(1).width=24;info.getColumn(2).width=30;const cro=rows.filter(r=>r.met=='CR'),trr=cro.reduce((t,r)=>t+r.got,0),tnn=cro.reduce((t,r)=>t+r.th,0);info.addRow(['Total recovery (m)',{formula:"SUM('Bagian 2'!I2:I500)",result:trr}]);info.addRow(['Total run (m)',{formula:`SUMIF('Bagian 2'!G2:G500,"Coring",'Bagian 2'!D2:D500)`,result:tnn}]);const ar=info.rowCount;info.addRow(['Average Core Recovery (%)',{formula:`IF(B${ar}>0,B${ar-1}/B${ar}*100,0)`,result:tnn?trr/tnn*100:0}]);
  const bit=+D.info.bit,pipe=+D.info.pipe,barrel=+D.info.barrel||0;let prevTo=0;
  rows.forEach(r=>{
-  const put=(label,n,s,val)=>{const k=a.rowCount+1,cr=r.met=='CR';a.addRow([label,bit,pipe,n,s,{formula:cr?`B${k}+C${k}*(D${k}-1)+(H${k}-B${k})-E${k}`:`B${k}+(C${k}*D${k})-E${k}`,result:val},label=='To'?r.lit:'',cr?barrel:'']);return k};
+  const put=(label,n,s,val)=>{const k=a.rowCount+1,cr=r.met=='CR';a.addRow([label,bit,pipe,n,s,{formula:cr?`C${k}*(D${k}-1)+(H${k}-B${k})-E${k}`:`B${k}+(C${k}*D${k})-E${k}`,result:val},label=='To'?r.lit:'',cr?barrel:'']);return k};
   const fk=r.manual?put('From',+r.fn,+r.fs,r.from):0,tk=put('To',+r.n,+r.s,r.to),k=b.rowCount+1;
   const from=fk?{formula:`'Bagian 1'!F${fk}`,result:r.from}:prevTo?{formula:`C${k-1}`,result:r.from}:0;
   b.addRow([r.i+1,from,{formula:`'Bagian 1'!F${tk}`,result:r.to},{formula:`C${k}-B${k}`,result:r.th},{formula:`'Bagian 1'!G${tk}`,result:r.lit},r.desc,r.met=='CR'?'Coring':'Open hole',r.run,r.met=='CR'?r.got:'',r.met=='CR'?{formula:`IF(D${k}>0,I${k}/D${k}*100,0)`,result:r.rec}:'',r.met=='CR'?{formula:`100-J${k}`,result:100-r.rec}:'']);
