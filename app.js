@@ -34,6 +34,7 @@ function build(){
  ${cr?'<b>Lapisan dalam run (lithology dan core loss)</b>'+l.subs.map((x,j)=>`<div class="sub"><select data-i="${i}" data-j="${j}" data-k="lit">${opts([...Object.keys(L),'Core loss'],x.lit)}</select><input type="number" step="any" min="0" placeholder="Tebal (m)" data-i="${i}" data-j="${j}" data-k="t" value="${esc(x.t)}"><input placeholder="Deskripsi" data-i="${i}" data-j="${j}" data-k="desc" value="${esc(x.desc)}"><button data-delsub="${i},${j}" aria-label="Hapus">×</button></div>`).join('')+`<button data-addsub="${i}">Tambah lapisan coring</button>`:''}
  <div id="w${i}"></div><button data-del="${i}">Hapus lapisan</button></div>`}).join('');
 }
+$('logo').onerror=()=>{$('logo').style.visibility='hidden'};
 const img=new Image();img.onload=()=>draw();
 function txt(c,s,x,y,o={}){c.font=`${o.b?'bold ':''}${o.s||15}px Arial`;c.fillStyle=o.c||'#111';c.textAlign=o.a||'center';c.fillText(s,x,y,o.w)}
 function cell(c,x,y,w,h,fill){if(fill){c.fillStyle=fill;c.fillRect(x,y,w,h)}c.strokeStyle='#444';c.lineWidth=1;c.strokeRect(x,y,w,h)}
@@ -109,7 +110,7 @@ function draw(){pages=render();$('pages').replaceChildren(...pages)}
 function update(){
  document.documentElement.style.setProperty('--c',D.color);document.documentElement.className=D.mode;
  calc().forEach(r=>{$('f'+r.i).textContent=f2(r.from)+' m';$('t'+r.i).textContent=f2(r.to)+' m';$('w'+r.i).textContent=r.bad?'Periksa data: To harus lebih dalam dari From.':r.met=='CR'?`Kemajuan (run) ${f2(r.th)} m, core didapat ${f2(r.got)} m, core loss ${f2(r.loss)} m, recovery ${f2(r.rec)}%, hilang ${f2(100-r.rec)}%`+(r.got>r.th+1e-6?' (core melebihi kemajuan, periksa)':''):''});
- $('logo').src=D.logo;const rc=document.querySelector('[data-k=rec]');if(rc)rc.placeholder=avgRec()||'otomatis';if(img.getAttribute('src')!==D.logo)img.src=D.logo;
+ $('logo').style.visibility='visible';$('logo').src=D.logo;const rc=document.querySelector('[data-k=rec]');if(rc)rc.placeholder=avgRec()||'otomatis';if(img.getAttribute('src')!==D.logo)img.src=D.logo;
  try{localStorage.setItem('lithology',JSON.stringify(D))}catch(e){}
  clearTimeout(timer);timer=setTimeout(draw,200);
 }
@@ -148,6 +149,6 @@ $('xls').onclick=async()=>{
  g.pageSetup={paperSize:9,fitToPage:true,fitToWidth:1,fitToHeight:0};
  const u=URL.createObjectURL(new Blob([await wb.xlsx.writeBuffer()])),x=document.createElement('a');x.href=u;x.download=name('xlsx');x.click();
 };
-$('nav').onclick=e=>{const t=e.target.dataset.t;if(!t)return;document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('on',x.id==t));document.querySelectorAll('#nav button').forEach(b=>b.classList.toggle('on',b.dataset.t==t));scrollTo(0,0);if(t=='t4')draw()};
+$('nav').onclick=e=>{const t=e.target.dataset.t;if(!t)return;document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('on',x.id==t));document.querySelectorAll('#nav button').forEach(b=>b.classList.toggle('on',b.dataset.t==t));scrollTo(0,0);if(t=='tab4')draw()};
 build();update();
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js');
