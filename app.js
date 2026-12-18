@@ -1,13 +1,17 @@
-const L={Soil:'#e67e22',Claystone:'#43a047',Siltstone:'#90caf9',Sandstone:'#ffeb3b',Shale:'#9e9e9e',Coal:'#111111','Coaly clay':'#6d4c41',Limestone:'#80deea'};
-const layer=(lit,n,s,desc='')=>({lit,fn:'',fs:'',n,s,desc});
-const fresh=()=>({color:'#2e3192',mode:'',logo:'logo.png',photos:[],info:{location:'',hole:'',rig:'',unit:'',start:'',end:'',ge:'',gn:'',gz:'',se:'',sn:'',sz:'',method:'OPEN HOLE',depth:'',driller:'',well:'',azi:'0',dip:'90°',vendor:'',rec:'',bit:0.15,pipe:1.5},layers:[layer('Soil',2,0.1)]});
-const demo=fresh();demo.layers=[layer('Soil',2,0.1),layer('Claystone',5,0.65),layer('Sandstone',9,0.4),layer('Coal',10,0.9)];
+const L={Soil:['SO','#ff8000','^'],Clay:['CL','#9ccc65','┬'],Claystone:['CS','#00e600','┬'],Silt:['SL','#b3e5fc','··'],Siltstone:['ST','#81d4fa','··'],Sand:['SD','#fff9c4','·'],Sandstone:['SS','#ffff00','•'],Gravel:['GR','#bdbdbd','o'],Conglomerate:['CG','#d7a86e','o'],Shale:['SH','#9e9e9e','≡'],Mudstone:['MS','#c8b79a','—'],'Carbonaceous shale':['CB','#78909c','≡'],'Coaly clay':['CC','#6d4c41','▪'],Coal:['CO','#000000',''],Limestone:['LS','#80deea','┼'],Tuff:['TF','#e1bee7','v']};
+const layer=(lit,n,s,desc='',met='OH',got='')=>({lit,fn:'',fs:'',n,s,desc,met,got});
+const fresh=()=>({color:'#2e3192',mode:'',logo:'logo.png',photos:[],info:{location:'',hole:'',rig:'',unit:'',start:'',end:'',ge:'',gn:'',gz:'',se:'',sn:'',sz:'',method:'OPEN HOLE',depth:'',driller:'',well:'',azi:'0',dip:'90°',vendor:'',rec:'',bit:0.15,pipe:1.5,scale:''},layers:[layer('Soil',2,0.1)]});
+const demo=fresh();demo.layers=[layer('Soil',2,0.1,'Yellowish brown, soft'),layer('Claystone',5,0.65,'Light grey, soft, sandy'),layer('Sandstone',9,0.4,'Yellowish grey, medium hard'),layer('Coal',10,0.9,'Black, hard, dull','CR',0.85)];
 let D=demo;try{const s=JSON.parse(localStorage.getItem('lithology'));if(s&&s.layers){const b=fresh();D={...b,...s,info:{...b.info,location:s.info.loc||'',...s.info}}}}catch(e){}
 const $=i=>document.getElementById(i),f2=n=>n.toFixed(2),esc=s=>String(s??'').replace(/[&<>"]/g,c=>'&#'+c.charCodeAt(0)+';');
 const depth=(n,s)=>+D.info.bit+D.info.pipe*n-s;
-function calc(){let prev=0;return D.layers.map((l,i)=>{
+function calc(){let prev=0,run=0;return D.layers.map((l,i)=>{
  const manual=l.fn!=='',from=manual?depth(+l.fn,+l.fs):prev,to=depth(+l.n,+l.s);prev=to;
- return {...l,i,manual,from,to,th:to-from,bad:to<=from}})}
+ const met=l.met=='CR'?'CR':'OH';if(met=='CR')run++;const th=to-from,got=+l.got||0;
+ return {...l,i,manual,from,to,th,met,got,run:met=='CR'?run:'',rec:met=='CR'&&th>0?got/th*100:0,bad:to<=from}})}
+const maxD=()=>Math.max(1,+D.info.depth||0,...calc().map(r=>r.to));
+function scaleOf(){const s=+D.info.scale;if(s>0)return s;for(const x of [50,100,200,250,500,1000,2000])if(maxD()*3000/x<=780)return x;return 2000}
+function avgRec(){const c=calc().filter(r=>r.met=='CR'&&r.th>0),a=c.reduce((t,r)=>t+r.th,0);return a?f2(c.reduce((t,r)=>t+r.got,0)/a*100)+' %':''}
 const G=[['Umum',[['location','LOCATION'],['hole','HOLE ID'],['rig','RIG ID'],['unit','TYPE UNIT'],['start','STARTED DATE','date'],['end','COMPLETED DATE','date']]],
 ['FROM GPS',[['ge','E'],['gn','N'],['gz','ELV']]],['FROM SURVEY',[['se','E'],['sn','N'],['sz','ELV']]],
 ['Pengeboran',[['method','METHODE DRILL'],['depth','DRILLING DEPTH'],['driller','DRILLER'],['well','WELLSITE'],['azi','AZIMUTH DRILL'],['dip','DIP DRILL']]],
@@ -16,10 +20,10 @@ const field=([k,t,y])=>`<label>${t}<input data-k="${k}" type="${y||'text'}" step
 function build(){
  $('color').value=D.color;$('mode').value=D.mode;
  $('info').innerHTML=G.map(([t,l])=>`<div class="card"><b>${t}</b><div class="g">${l.map(field).join('')}</div></div>`).join('');
- $('pipe').innerHTML=field(['bit','Mata bor (m)','number'])+field(['pipe','Panjang pipa (m)','number']);
+ $('pipe').innerHTML=field(['bit','Mata bor (m)','number'])+field(['pipe','Panjang pipa (m)','number'])+field(['scale','Skala 1 : (kosong = otomatis)','number']);
  thumbs();
  const num=(i,k,v,t,p='')=>`<label>${t}<input type="number" step="any" min="0" data-i="${i}" data-k="${k}" value="${esc(v)}" placeholder="${p}"></label>`;
- $('layers').innerHTML=D.layers.map((l,i)=>`<div class="card"><div class="g"><label>Lapisan ${i+1}<select data-i="${i}" data-k="lit">${Object.keys(L).map(n=>`<option${n==l.lit?' selected':''}>${n}</option>`).join('')}</select></label><label>Deskripsi<input data-i="${i}" data-k="desc" value="${esc(l.desc)}"></label></div>
+ $('layers').innerHTML=D.layers.map((l,i)=>`<div class="card"><div class="g"><label>Lapisan ${i+1}<select data-i="${i}" data-k="lit">${Object.keys(L).map(n=>`<option${n==l.lit?' selected':''}>${n}</option>`).join('')}</select></label><label>Deskripsi<input data-i="${i}" data-k="desc" value="${esc(l.desc)}"></label><label>Metode drill<select data-i="${i}" data-k="met"><option value="OH"${l.met!='CR'?' selected':''}>Open hole</option><option value="CR"${l.met=='CR'?' selected':''}>Coring</option></select></label>${num(i,'got',l.got,'Core didapat (m)','khusus coring')}</div>
  <div class="r"><b>From</b>${num(i,'fn',l.fn,'Total pipa','otomatis')}${num(i,'fs',l.fs,'Sisa gantung (m)','otomatis')}<output id="f${i}"></output></div>
  <div class="r"><b>To</b>${num(i,'n',l.n,'Total pipa')}${num(i,'s',l.s,'Sisa gantung (m)')}<output id="t${i}"></output></div>
  <div id="w${i}"></div><button data-del="${i}">Hapus lapisan</button></div>`).join('');
@@ -27,14 +31,15 @@ function build(){
 const img=new Image();img.onload=()=>draw();
 function txt(c,s,x,y,o={}){c.font=`${o.b?'bold ':''}${o.s||15}px Arial`;c.fillStyle=o.c||'#111';c.textAlign=o.a||'center';c.fillText(s,x,y,o.w)}
 function cell(c,x,y,w,h,fill){if(fill){c.fillStyle=fill;c.fillRect(x,y,w,h)}c.strokeStyle='#444';c.lineWidth=1;c.strokeRect(x,y,w,h)}
-function pattern(c,n,x,y,w,h){
- cell(c,x,y,w,h,L[n]);if(n=='Coal'||h<8)return;
- c.save();c.beginPath();c.rect(x,y,w,h);c.clip();
- const m={Sandstone:'•',Claystone:'—',Siltstone:'··',Shale:'≡',Soil:'^','Coaly clay':'▪',Limestone:'┼'}[n];
- for(let r=0,py=y+12;py<y+h+10;r++,py+=14)for(let px=x+8+(r%2)*9;px<x+w;px+=20)txt(c,m,px,py,{s:14});
- c.restore();
+function pattern(c,p,x,y,w,h){
+ cell(c,x,y,w,h,p[1]);const m=p[2];if(!m||h<6)return;c.save();c.beginPath();c.rect(x,y,w,h);c.clip();
+ for(let r=0,py=y+9;py<y+h+10;r++,py+=10)for(let px=x+6+(r%2)*5;px<x+w;px+=11){if(m=='•'){c.fillStyle='#000';c.beginPath();c.arc(px,py,1.8,0,7);c.fill()}else txt(c,m,px,py+3,{s:9})}
+ c.restore();cell(c,x,y,w,h);
 }
-const COL=[['No',40,45],['From (m)',85,85],['To (m)',170,85],['Tebal (m)',255,85],['Log',340,90],['Lithology',430,130],['Description',560,400]];
+const COL=[['METHODE DRILL',20],['DEPTH OPEN HOLE',24],['THICKNESS UNIT',22],['THICK OPEN HOLE',34],['LITHO OPEN HOLE',42],['LITHO CORING',42],['DEPTH CORING',36],['THICK CORING',34],['RUN',34],['CORE RECOVERY (%)',34],['DESCRIPTION',598]];
+const X=[];COL.reduce((a,[,w])=>(X.push(a),a+w),40);
+function rot(c,s,x,y,o){c.save();c.translate(x,y);c.rotate(-Math.PI/2);txt(c,s,0,4,{...o,a:'left'});c.restore()}
+function wrap(c,s,w){c.font='11px Arial';const o=[''];for(const word of s.split(' ')){const t=(o.at(-1)+' '+word).trim();if(c.measureText(t).width>w&&o.at(-1))o.push(word);else o[o.length-1]=t}return o}
 function dbl(c,x,y,w,h){cell(c,x,y,w,h);cell(c,x+3,y+3,w-6,h-6)}
 function head(c){
  const I=D.info;dbl(c,40,30,920,70);
@@ -48,29 +53,38 @@ function head(c){
  t('FROM GPS',306,133);t('FROM SURVEY',306,184);
  col([['E',I.ge],['N',I.gn],['ELV',I.gz],['E',I.se],['N',I.sn],['ELV',I.sz]],392,416,428,86);
  col(G[3][1].map(([k,l])=>[l,k=='depth'?I.depth||f2(calc().at(-1)?.to||0):I[k]]),524,622,633,92);
- col([['VENDOR DRILL',I.vendor],['AVERAGE CORE REC',I.rec]],736,852,864,90);
+ col([['VENDOR DRILL',I.vendor],['AVERAGE CORE REC',I.rec||avgRec()]],736,852,864,90);
 }
 function render(){
- const rows=calc(),out=[],PER=13;
- for(let p=0;p<Math.max(1,Math.ceil(rows.length/PER));p++){
-  const v=document.createElement('canvas');v.width=2000;v.height=2828;const c=v.getContext('2d');c.scale(2,2);
-  c.fillStyle='#fff';c.fillRect(0,0,1000,1414);
-  head(c);
-  COL.forEach(([t,x,w])=>{cell(c,x,246,w,40,D.color);txt(c,t,x+w/2,272,{c:'#fff',b:1})});
-  rows.slice(p*PER,(p+1)*PER).forEach((r,j)=>{
-   const y=286+j*68;
-   [r.i+1,f2(r.from),f2(r.to),f2(r.th),'',r.lit,''].forEach((s,k)=>{const [,x,w]=COL[k];cell(c,x,y,w,68);txt(c,s,x+w/2,y+39,{w:w-8})});
-   pattern(c,r.lit,340,y,90,68);
-   const lines=[''];c.font='15px Arial';
-   for(const word of r.desc.split(' ')){const t=(lines.at(-1)+' '+word).trim();if(c.measureText(t).width>380&&lines.at(-1))lines.push(word);else lines[lines.length-1]=t}
-   lines.slice(0,3).forEach((s,k)=>txt(c,s,570,y+39+(k-(Math.min(lines.length,3)-1)/2)*19,{a:'left',w:380}));
+ const rows=calc(),sc=scaleOf(),ppm=3000/sc,max=maxD(),bottom=shots.length?1170:1380,out=[],ctx=[];let top=0;
+ while(top<max-1e-9&&out.length<40){
+  const first=!out.length,y0=first?388:30,span=Math.max(1,Math.floor((bottom-y0)/ppm)),bot=Math.min(max,top+span),Y=d=>y0+(d-top)*ppm,h=Y(bot)-y0;
+  const v=document.createElement('canvas');v.width=2000;v.height=2828;const c=v.getContext('2d');c.scale(2,2);c.fillStyle='#fff';c.fillRect(0,0,1000,1414);
+  if(first){head(c);COL.forEach(([t,w],k)=>{cell(c,X[k],246,w,120,D.color);if(k==10)txt(c,t,X[k]+w/2,312,{b:1,c:'#fff',s:14});else rot(c,t,X[k]+w/2-1,358,{b:1,s:11,c:'#fff'})});txt(c,'SCALE  :  1 : '+sc,530,381,{s:11})}
+  COL.forEach(([,w],k)=>cell(c,X[k],y0,w,h));
+  const step=ppm>=25?1:ppm>=10?5:10;
+  for(let i=Math.ceil(top*10-1e-6);i<=Math.floor(bot*10+1e-6);i++){const m=i/10,whole=i%10==0,y=Y(m);if(!whole&&ppm<15)continue;
+   c.beginPath();c.moveTo(X[2],y);c.lineTo(X[2]+(whole?22:i%5==0?14:8),y);c.lineWidth=.5;c.stroke();
+   if(whole&&m%step==0)txt(c,m,X[1]+22,y+4,{a:'right',s:10})}
+  let g=null;const flush=()=>{if(g&&g.b-g.a>62)rot(c,g.m=='CR'?'CORING':'OPEN HOLE',X[0]+10,(g.a+g.b)/2+30,{s:11});g=null};
+  rows.forEach(r=>{const a=Math.max(+r.from,top),b=Math.min(+r.to,bot);if(!(b>a))return;const ya=Y(a),yb=Y(b);
+   if(g&&g.m==r.met)g.b=yb;else{flush();g={m:r.met,a:ya,b:yb};if(ya>y0+1){c.beginPath();c.moveTo(X[0],ya);c.lineTo(X[1],ya);c.lineWidth=.8;c.stroke()}}});flush();
+  rows.forEach(r=>{const f=+r.from,t=+r.to,a=Math.max(f,top),b=Math.min(t,bot);if(!(b>a))return;
+   const y=Y(a),lh=Y(b)-y,mid=y+lh/2+4,cr=r.met=='CR',lc=L[r.lit]||L.Sandstone,k=cr?5:4;
+   pattern(c,lc,X[k],y,COL[k][1],lh);
+   if(cr){[[6,f2(t)],[7,f2(r.th)],[8,r.run]].forEach(([q,z])=>{cell(c,X[q],y,COL[q][1],lh);txt(c,z,X[q]+COL[q][1]/2,mid,{s:10})});
+    cell(c,X[9],y,34,lh);txt(c,f2(r.rec),X[9]+17,lh>26?mid-5:mid,{s:9});if(lh>26)txt(c,'('+f2(100-r.rec)+')',X[9]+17,mid+7,{s:8,c:'#a00'})}
+   else{cell(c,X[3],y,34,lh);txt(c,f2(r.th),X[3]+17,mid,{s:10})}
+   if(f>=top)txt(c,f2(f),X[1]+3,y+10,{a:'left',s:8,c:'#b00'});
+   cell(c,X[10],y,598,lh);
+   if(f>=top)wrap(c,(lc[0]+': '+r.desc).toUpperCase(),560).slice(0,Math.max(1,Math.floor(lh/13))).forEach((z,q)=>txt(c,z,X[10]+299,y+13+q*13,{s:11}));
   });
-  if(p==Math.max(1,Math.ceil(rows.length/PER))-1&&shots.length){
-   txt(c,'FOTO',40,1188,{a:'left',b:1});
-   shots.forEach((m,i)=>{const x=40+i*184;cell(c,x,1196,184,160);if(!m.naturalWidth)return;const k=Math.min(176/m.width,152/m.height),w=m.width*k,h=m.height*k;c.drawImage(m,x+(184-w)/2,1196+(160-h)/2,w,h)});
-  }
-  txt(c,'create by Jim',40,1390,{a:'left',s:12});txt(c,'Halaman '+(p+1),960,1390,{a:'right',s:12});out.push(v);
+  out.push(v);ctx.push(c);top=bot;
  }
+ const c=ctx.at(-1);
+ if(shots.length){txt(c,'FOTO',40,1188,{a:'left',b:1});
+  shots.forEach((m,i)=>{const x=40+i*184;cell(c,x,1196,184,160);if(!m.naturalWidth)return;const k=Math.min(176/m.width,152/m.height),w=m.width*k,h=m.height*k;c.drawImage(m,x+(184-w)/2,1196+(160-h)/2,w,h)})}
+ ctx.forEach((q,i)=>txt(q,'Halaman '+(i+1),960,1402,{a:'right',s:12}));
  return out;
 }
 let pages=[],timer,shots=[];
@@ -85,7 +99,7 @@ $('logoReset').onclick=()=>{D.logo='logo.png';update()};
 function draw(){pages=render();$('pages').replaceChildren(...pages)}
 function update(){
  document.documentElement.style.setProperty('--c',D.color);document.documentElement.className=D.mode;
- calc().forEach(r=>{$('f'+r.i).textContent=f2(r.from)+' m';$('t'+r.i).textContent=f2(r.to)+' m';$('w'+r.i).textContent=r.bad?'Periksa data: To harus lebih dalam dari From.':''});
+ calc().forEach(r=>{$('f'+r.i).textContent=f2(r.from)+' m';$('t'+r.i).textContent=f2(r.to)+' m';$('w'+r.i).textContent=r.bad?'Periksa data: To harus lebih dalam dari From.':r.met=='CR'?`Kemajuan bor ${f2(r.th)} m, core recovery ${f2(r.rec)}%, hilang ${f2(100-r.rec)}%`+(r.got>r.th?' (core melebihi kemajuan, periksa)':''):''});
  $('logo').src=D.logo;if(img.getAttribute('src')!==D.logo)img.src=D.logo;
  try{localStorage.setItem('lithology',JSON.stringify(D))}catch(e){}
  clearTimeout(timer);timer=setTimeout(draw,200);
@@ -103,18 +117,18 @@ $('xls').onclick=async()=>{
  draw();const wb=new ExcelJS.Workbook(),a=wb.addWorksheet('Bagian 1'),b=wb.addWorksheet('Bagian 2'),g=wb.addWorksheet('Gambar Log'),rows=calc();
  a.addRow(['','Mata Bor','Panjang Pipa','Total Pipa','Sisa Masuk Pipa (Gantung)','Total Kedalaman','Lapisan Batuan']);
  a.addRow(['','(m)','(m)','(buah)','(m)','(m)']);
- b.addRow(['No','From','To','Thicknes','Lithology','Description']);
+ b.addRow(['No','From','To','Thicknes','Lithology','Description','Metode','Run','Core didapat (m)','Core Recovery (%)','Core Hilang (%)']);
  const info=wb.addWorksheet('Keterangan');G.forEach(([t,l])=>l.forEach(([k,n])=>info.addRow([t=='Umum'||t=='Pengeboran'||t=='Vendor'?n:t+' '+n,D.info[k]])));info.getColumn(1).width=24;info.getColumn(2).width=30;
  const bit=+D.info.bit,pipe=+D.info.pipe;let prevTo=0;
  rows.forEach(r=>{
   const put=(label,n,s,val)=>{const k=a.rowCount+1;a.addRow([label,bit,pipe,n,s,{formula:`B${k}+(C${k}*D${k})-E${k}`,result:val},label=='To'?r.lit:'']);return k};
   const fk=r.manual?put('From',+r.fn,+r.fs,r.from):0,tk=put('To',+r.n,+r.s,r.to),k=b.rowCount+1;
   const from=fk?{formula:`'Bagian 1'!F${fk}`,result:r.from}:prevTo?{formula:`C${k-1}`,result:r.from}:0;
-  b.addRow([r.i+1,from,{formula:`'Bagian 1'!F${tk}`,result:r.to},{formula:`C${k}-B${k}`,result:r.th},{formula:`'Bagian 1'!G${tk}`,result:r.lit},r.desc]);
+  b.addRow([r.i+1,from,{formula:`'Bagian 1'!F${tk}`,result:r.to},{formula:`C${k}-B${k}`,result:r.th},{formula:`'Bagian 1'!G${tk}`,result:r.lit},r.desc,r.met=='CR'?'Coring':'Open hole',r.run,r.met=='CR'?r.got:'',r.met=='CR'?{formula:`IF(D${k}>0,I${k}/D${k}*100,0)`,result:r.rec}:'',r.met=='CR'?{formula:`100-J${k}`,result:100-r.rec}:'']);
   prevTo=r.to;
  });
  const argb='FF'+D.color.slice(1).toUpperCase(),thin={style:'thin'};
- for(const [s,w,h] of [[a,[8,12,14,12,28,18,18],2],[b,[6,12,12,12,18,50],1]]){
+ for(const [s,w,h] of [[a,[8,12,14,12,28,18,18],2],[b,[6,12,12,12,18,50,12,8,16,18,16],1]]){
   s.columns.forEach((c,i)=>c.width=w[i]);s.views=[{state:'frozen',ySplit:h}];
   s.eachRow((row,n)=>row.eachCell({includeEmpty:true},c=>{c.font={name:'Arial',bold:n<=h,color:{argb:n<=h?'FFFFFFFF':'FF000000'}};c.border={top:thin,bottom:thin,left:thin,right:thin};c.alignment={horizontal:'center',vertical:'middle',wrapText:true};if(n<=h)c.fill={type:'pattern',pattern:'solid',fgColor:{argb}};else if(typeof c.value!='string')c.numFmt='0.00'}));
   s.pageSetup={paperSize:9,orientation:'landscape',fitToPage:true,fitToWidth:1,fitToHeight:0};
