@@ -1,0 +1,26 @@
+:root{--kertas:#f6f7f5;--tinta:#14181a;--kartu:#fff;--garis:#9aa3a0;--c:#2e3192;--on:#fff;--hijau:#1e9b4b;--bahaya:#b3261e}
+:root.dark{--kertas:#14161c;--tinta:#f2f4f7;--kartu:#20232c;--garis:#6b7280;--bahaya:#ff8a80}
+*{box-sizing:border-box}
+body{margin:0;padding-bottom:84px;font:17px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;background:var(--kertas);color:var(--tinta)}
+header{position:sticky;top:0;z-index:6;display:flex;align-items:center;gap:12px;padding:8px 12px;background:var(--c);color:var(--on)}
+header img{height:48px;max-width:46vw;background:#fff;padding:3px;object-fit:contain}h1{flex:1;margin:0;font-size:22px;letter-spacing:.04em}
+#gear{width:52px;height:52px;margin:0;padding:0;font-size:30px;background:transparent;color:var(--on)}
+main{max-width:860px;margin:auto;padding:10px 12px}h2{margin:12px 0 8px;padding-bottom:4px;font-size:19px;border-bottom:4px solid var(--c)}
+.tab{display:none}.tab.on{display:block}
+.kartu{background:var(--kartu);border:1px solid var(--garis);border-left:10px solid var(--c);padding:10px 12px;margin:10px 0}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+label{display:block;font-size:14px;font-weight:600}
+input,select{width:100%;min-height:48px;margin-top:2px;padding:8px 10px;font:inherit;font-weight:400;background:var(--kartu);color:var(--tinta);border:2px solid var(--garis);border-radius:6px}
+input[type=color]{padding:2px}input[type=file]{padding:10px 6px}
+button{min-height:48px;margin:6px 8px 6px 0;padding:10px 18px;font:inherit;font-weight:700;border:0;border-radius:6px;background:var(--c);color:var(--on);cursor:pointer}
+button.sekunder{background:var(--tinta);color:var(--kartu)}button.bahaya{background:var(--bahaya);color:#fff}
+:focus-visible{outline:4px solid var(--hijau);outline-offset:2px}
+.r{display:grid;grid-template-columns:48px 1fr 1fr 84px;gap:8px;align-items:end;margin:8px 0}.r b{padding-bottom:12px}.r output{padding-bottom:12px;font-weight:700;text-align:right}
+.sub{display:grid;grid-template-columns:1.3fr .8fr 1.4fr 52px;gap:6px;margin:6px 0}.sub button{margin:0;padding:0}
+.peringatan,#peringatan{color:var(--bahaya);font-weight:600}#peringatan ul{margin:4px 0 8px;padding-left:20px}
+.foto img{width:100%;height:120px;object-fit:contain;background:#fff;border:1px solid var(--garis)}
+canvas{width:100%;display:block;margin:10px 0;background:#fff;border:1px solid var(--garis)}
+footer{padding:16px;text-align:center;font-size:14px}
+nav{position:fixed;left:0;right:0;bottom:0;z-index:6;display:flex;padding-bottom:env(safe-area-inset-bottom);background:var(--kartu);border-top:4px solid var(--c)}
+nav button{flex:1;min-height:64px;margin:0;border-radius:0;background:transparent;color:var(--tinta);font-size:15px}nav button.on{background:var(--c);color:var(--on)}
+dialog{width:min(380px,92vw);padding:16px;background:var(--kartu);color:var(--tinta);border:3px solid var(--c)}dialog::backdrop{background:#000a}dialog label{margin-bottom:12px}
