@@ -1,7 +1,7 @@
 (function (root, f) { const m = f(typeof require === 'function' ? require('./hitung.js') : root.Hitung); if (typeof module === 'object' && module.exports) module.exports = m; else root.Tata = m; })(typeof globalThis !== 'undefined' ? globalThis : this, function (H) {
   const Y0_PERTAMA = 388, Y0_LAIN = 30, BAWAH = 1380, BAWAH_FOTO = 1170, MAKS_HALAMAN = 40, EPS = 1e-9;
 
-  function susunHalaman(rows, { skala, kedalaman, adaFoto }) {
+  function susunHalaman(rows, { skala, kedalaman, adaFoto, barisTeks = () => 1 }) {
     const ppm = H.PX / skala, batas = adaFoto ? BAWAH_FOTO : BAWAH, total = Math.max(1, H.angka(kedalaman));
     const halaman = [];
     let atas = 0;
@@ -31,7 +31,17 @@
           cum = se;
         }
       }
-      halaman.push({ no: halaman.length + 1, atas, bawah, y0, tinggi: (bawah - atas) * ppm, potongan, lapisan });
+      const butuh = p => (p.awal ? Math.max(22, 13 * Math.max(1, Math.round(barisTeks(p))) + 9) : 0);
+      const kb = potongan.map(p => ({ top: p.y, bottom: p.y + p.h, butuh: butuh(p) }));
+      let prev = y0;
+      for (const k of kb) { k.top = Math.max(k.top, prev); k.bottom = Math.max(k.bottom, k.top + k.butuh); prev = k.bottom; }
+      if (kb.length && kb[kb.length - 1].bottom > batas) {
+        let next = batas;
+        for (let i = kb.length - 1; i >= 0; i--) { const k = kb[i]; k.bottom = Math.min(k.bottom, next); k.top = Math.min(k.top, k.bottom - k.butuh); next = k.top; }
+      }
+      potongan.forEach((p, i) => { p.kotak = { y: kb[i].top, h: kb[i].bottom - kb[i].top }; });
+      const tinggi = (bawah - atas) * ppm;
+      halaman.push({ no: halaman.length + 1, atas, bawah, y0, tinggi, tinggiDeskripsi: Math.max(tinggi, kb.reduce((m, k) => Math.max(m, k.bottom), y0) - y0), potongan, lapisan });
       atas = bawah;
     }
     return { skala, ppm, halaman };

@@ -4,7 +4,7 @@
     method: 'OPEN HOLE', depth: '', driller: '', well: '', azi: '0', dip: '90°', vendor: '', rec: '', bit: 0.15, pipe: 1.5, barrel: 1.5, scale: '' };
   const lapisanBaru = () => ({ met: 'OH', lit: 'Soil', desc: '', fn: '', fs: '', n: 2, s: 0.1 });
 
-  function awal() { return { warna: '#2e3192', mode: '', logo: 'logo.png', foto: [], info: { ...INFO }, layers: [lapisanBaru()] }; }
+  function awal() { return { warna: '#2e3192', mode: '', font: 'm', logo: 'logo.png', foto: [], info: { ...INFO }, layers: [lapisanBaru()] }; }
 
   function batasiFoto(list, maks = 5) {
     return Array.isArray(list) ? list.filter(x => typeof x === 'string' && x !== '').slice(0, maks) : [];
@@ -26,7 +26,7 @@
     if (!ri.location && ri.loc) info.location = ri.loc;
     delete info.loc;
     return {
-      warna: raw.warna || raw.color || dasar.warna, mode: raw.mode === 'dark' ? 'dark' : '', logo: raw.logo || dasar.logo,
+      warna: raw.warna || raw.color || dasar.warna, mode: raw.mode === 'dark' ? 'dark' : '', font: ['s', 'm', 'l', 'xl'].includes(raw.font) ? raw.font : 'm', logo: raw.logo || dasar.logo,
       foto: batasiFoto(raw.foto || raw.photos), info, layers: raw.layers.map(lapisan),
     };
   }
