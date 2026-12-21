@@ -71,6 +71,7 @@
         const r = rows[l.baris], mid = l.y + l.h / 2 + 4;
         if (l.jenis === 'CR') {
           cell(c, X[6], l.y, COL[6][1], l.h); cell(c, X[8], l.y, COL[8][1], l.h); txt(c, r.run, X[8] + COL[8][1] / 2, mid, { s: 8 });
+          cell(c, X[7], l.y, COL[7][1], l.h); txt(c, f2(r.tebal), X[7] + COL[7][1] / 2, mid, { s: 8 });
           const dari = l.awal, sampai = Math.abs(l.ke - r.to) < 1e-6, tx = X[6] + COL[6][1] / 2;
           if (l.h >= 24) { if (dari) txt(c, f2(r.from), tx, l.y + 11, { s: 8 }); if (sampai) txt(c, f2(r.to), tx, l.y + l.h - 4, { s: 8 }); }
           else if (dari && sampai) txt(c, f2(r.from) + '-' + f2(r.to), tx, mid, { s: 8, w: COL[6][1] - 2 });

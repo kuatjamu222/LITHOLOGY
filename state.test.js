@@ -1,7 +1,7 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const S = require('../state.js');
-const H = require('../hitung.js');
+const S = require('./state.js');
+const H = require('./hitung.js');
 
 const lama = () => ({
   color: '#ff0000', mode: 'dark', logo: 'logo.png',

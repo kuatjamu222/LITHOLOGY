@@ -1,6 +1,6 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const H = require('../hitung.js');
+const H = require('./hitung.js');
 const cfg = { bit: 0.15, pipa: 1.5, barrel: 1.5 };
 const near = (a, b, e = 1e-9) => assert.ok(Math.abs(a - b) < e, `${a} != ${b}`);
 

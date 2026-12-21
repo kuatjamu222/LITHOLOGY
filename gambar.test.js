@@ -1,6 +1,6 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const H = require('../hitung.js'), T = require('../tataletak.js'), S0 = require('../state.js');
+const H = require('./hitung.js'), T = require('./tataletak.js'), S0 = require('./state.js');
 
 // Kanvas tiruan yang merekam semua teks yang digambar (tanpa browser).
 const halaman = [];
@@ -14,7 +14,7 @@ globalThis.document = { createElement: () => {
   halaman.push(cv);
   return cv;
 } };
-const G = require('../gambar.js');
+const G = require('./gambar.js');
 
 function buat(info = {}, layers) {
   halaman.length = 0;

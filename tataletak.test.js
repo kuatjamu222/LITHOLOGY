@@ -1,6 +1,6 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const T = require('../tataletak.js');
+const T = require('./tataletak.js');
 const near = (a, b, e = 1e-6) => assert.ok(Math.abs(a - b) < e, `${a} != ${b}`);
 const row = (o) => ({ i: 0, met: 'OH', lit: 'Sandstone', desc: 'x', subs: [], tebal: o.to - o.from, ...o });
 

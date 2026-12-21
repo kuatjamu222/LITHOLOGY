@@ -4,7 +4,7 @@ Aplikasi log bor (BOREHOLE LOG DATA) untuk HP: isi keterangan, kedalaman lapisan
 ## Pasang di GitHub Pages
 1. Buat repository `LITHOLOGY`, unggah SEMUA file di folder ini (termasuk `logo.png`, `icon.png`, `manifest.json`).
 2. Settings > Pages > Deploy from a branch > `main` / root.
-3. Buka `https://USERNAME.github.io/LITHOLOGY/`. Setelah memperbarui file, tutup lalu buka lagi aplikasinya (versi cache: `lithology-v12` di `sw.js`).
+3. Buka `https://USERNAME.github.io/LITHOLOGY/`. Setelah memperbarui file, tutup lalu buka lagi aplikasinya (versi cache: `lithology-v13` di `sw.js`). Semua berkas aplikasi dan ekspor disimpan lokal; tidak ada CDN yang diperlukan saat offline.
 
 ## Rumus
 - Open hole: mata bor + (panjang pipa × jumlah pipa) − sisa gantung.

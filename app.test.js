@@ -5,7 +5,7 @@ const fs = require('node:fs');
 // DOM tiruan: cukup untuk menjalankan app.js apa adanya dan menembakkan kejadian pengguna.
 const els = {};
 const kanvas = () => ({ width: 0, height: 0, getContext: () => new Proxy({}, { get: (t, p) => p === 'measureText' ? s => ({ width: String(s).length * 6 }) : p in t ? t[p] : () => {}, set: (t, p, v) => { t[p] = v; return true; } }) });
-const el = id => els[id] ??= { id, innerHTML: '', textContent: '', value: '', style: { setProperty() {} }, dataset: {}, classList: { toggle() {}, add() {}, remove() {} }, handlers: {}, children: [],
+const el = id => els[id] ??= { id, innerHTML: '', textContent: '', value: '', style: { setProperty() {}, removeProperty() {} }, dataset: {}, classList: { toggle() {}, add() {}, remove() {} }, handlers: {}, children: [],
   addEventListener(t, f) { (this.handlers[t] ??= []).push(f); }, replaceChildren(...c) { this.children = c; }, click() {}, close() {}, showModal() {}, setAttribute() {} };
 const tembak = (id, tipe, evt) => { const e = el(id); [...(e.handlers[tipe] || []), ...(e['on' + tipe] ? [e['on' + tipe]] : [])].forEach(f => f(evt)); };
 const simpan = {};
@@ -13,12 +13,12 @@ globalThis.localStorage = { getItem: k => simpan[k] ?? null, setItem: (k, v) => 
 globalThis.document = { getElementById: el, querySelector: () => el('meta'), querySelectorAll: () => [], documentElement: el('html'), createElement: kanvas };
 globalThis.Image = class { set src(v) { this._s = v; } get src() { return this._s; } };
 globalThis.navigator = {}; globalThis.scrollTo = () => {};
-Object.assign(globalThis, { Hitung: require('../hitung.js'), Tata: require('../tataletak.js'), Xl: require('../excel-data.js'), State: require('../state.js'), Gambar: require('../gambar.js') });
+Object.assign(globalThis, { Hitung: require('./hitung.js'), Tata: require('./tataletak.js'), Xl: require('./excel-data.js'), State: require('./state.js'), Gambar: require('./gambar.js'), Simpanan: require('./simpanan.js'), Warna: require('./warna.js'), Zoom: require('./zoom.js'), Ekspor: require('./ekspor.js') });
 const tunggu = () => new Promise(r => setTimeout(r, 350));
 
 // Menjalankan app.js sungguhan: galat acuan/ketik apa pun membuat test ini gagal.
 test('app.js berjalan: lapisan awal terhitung, halaman tergambar, skala otomatis', async () => {
-  eval(fs.readFileSync(__dirname + '/../app.js', 'utf8'));
+  eval(fs.readFileSync(__dirname + '/app.js', 'utf8'));
   await tunggu();
   assert.equal(el('out-t-0').textContent, '3,05 m');
   assert.equal(el('pages').children.length, 1);

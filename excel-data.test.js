@@ -1,7 +1,7 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const H = require('../hitung.js');
-const X = require('../excel-data.js');
+const H = require('./hitung.js');
+const X = require('./excel-data.js');
 const near = (a, b, e = 1e-6) => assert.ok(Math.abs(a - b) < e, `${a} != ${b}`);
 const info = { bit: 0.15, pipe: 1.5, barrel: 1.5, hole: 'B18', depth: '' };
 const cfg = { bit: 0.15, pipa: 1.5, barrel: 1.5 };
