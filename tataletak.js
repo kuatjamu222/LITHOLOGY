@@ -31,7 +31,7 @@
           cum = se;
         }
       }
-      const butuh = p => (p.awal ? Math.max(22, 13 * Math.max(1, Math.round(barisTeks(p))) + 9) : 0);
+      const butuh = p => (p.awal ? Math.max(20, 13 * Math.max(1, Math.round(barisTeks(p))) + 7) : 0);
       const kb = potongan.map(p => ({ top: p.y, bottom: p.y + p.h, butuh: butuh(p) }));
       let prev = y0;
       for (const k of kb) { k.top = Math.max(k.top, prev); k.bottom = Math.max(k.bottom, k.top + k.butuh); prev = k.bottom; }

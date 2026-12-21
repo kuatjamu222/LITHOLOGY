@@ -14,9 +14,10 @@
 <section class="tab" id="bagian-kedalaman"><h2>2. Kedalaman lapisan</h2><div class="kartu"><b>Lubang tersimpan</b><br><button id="simpan">Simpan lubang bor ini</button><p id="status-simpanan" role="status"></p><div id="daftar-simpanan"></div></div><div class="grid" id="pipe"></div><p id="skala-info" aria-live="polite"></p><div id="layers"></div><button id="add">Tambah lapisan</button></section>
 <section class="tab" id="bagian-foto"><h2>3. Foto dokumentasi (1 sampai 5)</h2><button id="cam">Ambil foto</button><button id="gal">Upload foto</button>
 <input type="file" id="in-cam" accept="image/*" capture="environment" hidden><input type="file" id="in-gal" accept="image/*" multiple hidden><p id="msg" role="status"></p><div class="grid" id="photos"></div></section>
-<section class="tab" id="bagian-hasil"><h2>4. Hasil</h2><div id="peringatan" role="alert"></div><button id="pdf">Ekspor PDF</button><button id="xls">Ekspor Excel</button><p id="status-ekspor" role="status"></p><div id="pages"></div></section>
+<section class="tab" id="bagian-hasil"><h2>4. Hasil</h2><div id="peringatan" role="alert"></div><button id="pdf">Ekspor PDF</button><button id="xls">Ekspor Excel</button><button id="penuh">Layar penuh</button><p id="status-ekspor" role="status"></p><div id="pages"></div></section>
 </main>
 <footer>create by Jim</footer>
+<div id="layar-penuh"></div><button id="penuh-tutup" aria-label="Tutup layar penuh">✕ Tutup</button>
 <nav id="nav"><button data-t="bagian-keterangan" class="on">Keterangan</button><button data-t="bagian-kedalaman">Kedalaman</button><button data-t="bagian-foto">Foto</button><button data-t="bagian-hasil">Hasil</button></nav>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/exceljs/4.4.0/exceljs.min.js"></script>

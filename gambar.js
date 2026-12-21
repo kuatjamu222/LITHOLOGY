@@ -70,20 +70,22 @@
       h.lapisan.forEach(l => {
         const r = rows[l.baris], mid = l.y + l.h / 2 + 4;
         if (l.jenis === 'CR') {
-          cell(c, X[6], l.y, COL[6][1], l.h); cell(c, X[8], l.y, COL[8][1], l.h); txt(c, r.run, X[8] + COL[8][1] / 2, mid, { s: 10 });
+          cell(c, X[6], l.y, COL[6][1], l.h); cell(c, X[8], l.y, COL[8][1], l.h); txt(c, r.run, X[8] + COL[8][1] / 2, mid, { s: 8 });
           const dari = l.awal, sampai = Math.abs(l.ke - r.to) < 1e-6, tx = X[6] + COL[6][1] / 2;
-          if (l.h >= 24) { if (dari) txt(c, f2(r.from), tx, l.y + 11, { s: 9 }); if (sampai) txt(c, f2(r.to), tx, l.y + l.h - 4, { s: 9 }); }
-          else if (dari && sampai) txt(c, f2(r.from) + '-' + f2(r.to), tx, mid, { s: 7 });
+          if (l.h >= 24) { if (dari) txt(c, f2(r.from), tx, l.y + 11, { s: 8 }); if (sampai) txt(c, f2(r.to), tx, l.y + l.h - 4, { s: 8 }); }
+          else if (dari && sampai) txt(c, f2(r.from) + '-' + f2(r.to), tx, mid, { s: 8, w: COL[6][1] - 2 });
           cell(c, X[9], l.y, 34, l.h); txt(c, f2(r.rec), X[9] + 17, l.h > 26 ? mid - 5 : mid, { s: 9 });
           if (l.h > 26) txt(c, '(' + f2(100 - r.rec) + ')', X[9] + 17, mid + 7, { s: 8, c: '#a00' });
-        } else { cell(c, X[3], l.y, 34, l.h); txt(c, f2(r.tebal), X[3] + 17, mid, { s: 10 }); }
+        } else { cell(c, X[3], l.y, 34, l.h); txt(c, f2(r.tebal), X[3] + 17, mid, { s: 8 }); }
         if (l.awal) txt(c, f2(r.from), X[1] + 3, l.y + 10, { a: 'left', s: 8, c: '#b00' });
       });
       h.potongan.forEach(p => {
         const lc = L[p.lit] || L.Sandstone, loss = p.jenis === 'LOSS', k = p.kotak;
         if (loss) lossBox(c, X[5], p.y, 42, p.h); else pattern(c, lc, X[p.jenis === 'OH' ? 4 : 5], p.y, 42, p.h);
-        if (p.jenis !== 'OH') { cell(c, X[7], p.y, COL[7][1], p.h); txt(c, f2(p.tebal), X[7] + COL[7][1] / 2, p.y + p.h / 2 + 4, { s: 10 }); }
-        cell(c, X[10], k.y, DW, k.h);
+        if (p.jenis !== 'OH') { cell(c, X[7], p.y, COL[7][1], p.h); txt(c, f2(p.tebal), X[7] + COL[7][1] / 2, p.y + p.h / 2 + 4, { s: 8 }); }
+        const b = bentukKotak(p, X[10], X[10] + DW);
+        c.fillStyle = '#fff'; c.beginPath(); c.moveTo(b.kiriAtas, b.y1); c.lineTo(b.kananAtas, b.y1); c.lineTo(b.kananBawah, b.y2); c.lineTo(b.kiriBawah, b.y2); c.closePath(); c.fill();
+        c.strokeStyle = '#333'; c.lineWidth = 1; c.stroke();
         if (p.awal) wrap(c, labelPotongan(p), DW - 28).forEach((z, q) => txt(c, z, X[10] + DW / 2, k.y + 13 + q * 13, { s: 11 }));
       });
       if (hi === tata.halaman.length - 1 && fotos && fotos.length) {
@@ -101,9 +103,14 @@
     return out;
   }
 
+  // Atas kotak sejajar lapisan; sisi miring ke dalam hanya bila batas bawah kotak turun melewati batas bawah lapisan (contoh 156730).
+  function bentukKotak(p, xl, xr) {
+    const k = p.kotak, geser = Math.max(0, (k.y + k.h) - (p.y + p.h)), ins = Math.min(3, geser * 0.12);
+    return { y1: k.y, y2: k.y + k.h, kiriAtas: xl, kananAtas: xr, kiriBawah: xl + ins, kananBawah: xr - ins };
+  }
   const labelPotongan = p => (p.jenis === 'LOSS' ? 'CORE LOSS ' + f2(p.tebal) + ' m' : ((L[p.lit] || L.Sandstone)[0] + ': ' + p.label).toUpperCase());
   let ukur = null;
   const barisTeks = p => { ukur = ukur || document.createElement('canvas').getContext('2d'); return wrap(ukur, labelPotongan(p), DW - 28).length; };
 
-  return { render, labelPotongan, barisTeks, LITOLOGI: Object.keys(L) };
+  return { render, bentukKotak, labelPotongan, barisTeks, LITOLOGI: Object.keys(L) };
 });

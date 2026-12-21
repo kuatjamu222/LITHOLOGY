@@ -4,7 +4,7 @@
   const esc = s => String(s ?? '').replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';');
   let S; try { S = State.migrasi(JSON.parse(localStorage.getItem(State.KUNCI))); } catch (e) { S = State.awal(); }
   const logoImg = new Image(), fotoImgs = [];
-  let hasil = null, timer = null;
+  let hasil = null, timer = null, penuhAktif = false;
 
   const GRUP = [
     ['Umum', [['location', 'LOCATION'], ['hole', 'HOLE ID'], ['rig', 'RIG ID'], ['unit', 'TYPE UNIT'], ['start', 'STARTED DATE', 'date'], ['end', 'COMPLETED DATE', 'date']]],
@@ -55,7 +55,7 @@
     if (!hasil) return;
     const tata = Tata.susunHalaman(hasil.rows, { skala: hasil.skala, kedalaman: hasil.kg, adaFoto: S.foto.length > 0, barisTeks: Gambar.barisTeks });
     hasil.pages = Gambar.render(S, hasil.rows, tata, logoImg, fotoImgs);
-    $('pages').replaceChildren(...hasil.pages);
+    (penuhAktif ? $('layar-penuh') : $('pages')).replaceChildren(...hasil.pages);
   }
   function gambarTunda() { clearTimeout(timer); timer = setTimeout(gambar, 200); }
   function simpan() {
@@ -130,6 +130,16 @@
     document.querySelectorAll('#nav button').forEach(b => b.classList.toggle('on', b === t)); scrollTo(0, 0);
   });
 
+  $('penuh').onclick = () => {
+    segarkan(); penuhAktif = true; $('layar-penuh').replaceChildren(...hasil.pages); document.documentElement.classList.add('penuh');
+    const e = $('layar-penuh'); if (e.requestFullscreen) { try { e.requestFullscreen().catch(() => {}); } catch (x) { /* layar penuh browser tidak tersedia */ } }
+    if (globalThis.visualViewport) tetapkanBar();
+  };
+  $('penuh-tutup').onclick = () => {
+    penuhAktif = false; document.documentElement.classList.remove('penuh'); $('layar-penuh').replaceChildren(); $('pages').replaceChildren(...hasil.pages);
+    if (document.fullscreenElement && document.exitFullscreen) document.exitFullscreen().catch(() => {});
+  };
+
   const nama = () => 'LITHOLOGY_' + (S.info.hole || 'log');
   const segarkan = () => { clearTimeout(timer); gambar(); };
   $('pdf').onclick = () => { segarkan(); try { Ekspor.pdf(hasil.pages, nama()); $('status-ekspor').textContent = ''; } catch (e) { $('status-ekspor').textContent = 'Gagal membuat PDF: ' + e.message; } };
@@ -170,6 +180,7 @@
   function tetapkanBar() {
     const z = Zoom.transform(vv, $('nav').offsetHeight || 64), h = document.querySelector('header'), n = $('nav');
     h.style.width = z.lebar + 'px'; h.style.transform = z.header; n.style.width = z.lebar + 'px'; n.style.transform = z.nav;
+    $('penuh-tutup').style.transform = Zoom.pojok(vv, $('penuh-tutup').offsetWidth || 96);
   }
   if (vv) { document.documentElement.classList.add('vv'); vv.addEventListener('resize', tetapkanBar); vv.addEventListener('scroll', tetapkanBar); tetapkanBar(); }
 

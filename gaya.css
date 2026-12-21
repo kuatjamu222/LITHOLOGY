@@ -25,3 +25,9 @@ nav{position:fixed;left:0;right:0;bottom:0;z-index:6;display:flex;padding-bottom
 nav button{flex:1;min-height:64px;margin:0;border-radius:0;background:transparent;color:var(--tinta);font-size:15px}nav button.on{background:var(--c);color:var(--on)}
 dialog{width:min(380px,92vw);padding:16px;background:var(--kartu);color:var(--tinta);border:3px solid var(--c)}dialog::backdrop{background:#000a}dialog label{margin-bottom:12px}
 .vv header,.vv nav{position:fixed;top:0;left:0;right:auto;width:100%;transform-origin:0 0}.vv nav{bottom:auto}.vv body{padding-top:68px}
+#layar-penuh,#penuh-tutup{display:none}
+.penuh #layar-penuh{display:block;position:fixed;top:0;left:0;right:0;bottom:0;z-index:10;overflow:auto;background:#1a1a1a;-webkit-overflow-scrolling:touch}
+#layar-penuh canvas{width:100%;margin:0 0 6px;border:0}
+.penuh #penuh-tutup{display:block;position:fixed;top:8px;right:8px;z-index:11;min-height:48px;margin:0;background:#000;color:#fff;border:2px solid #fff}
+.vv #penuh-tutup{top:0;left:0;right:auto;transform-origin:0 0}
+.penuh body{overflow:hidden}

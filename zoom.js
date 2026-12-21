@@ -9,5 +9,9 @@
       nav: `translate(${x}px,${y + n(vv.height) - n(tinggiNav) * k}px) scale(${k})`,
     };
   }
-  return { transform };
+  function pojok(vv, lebarEl) {
+    const skala = n(vv.scale) > 0 ? n(vv.scale) : 1, k = Number((1 / skala).toFixed(4));
+    return `translate(${n(vv.offsetLeft) + n(vv.width) - n(lebarEl) * k}px,${n(vv.offsetTop)}px) scale(${k})`;
+  }
+  return { transform, pojok };
 });
