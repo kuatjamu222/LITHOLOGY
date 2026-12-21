@@ -36,7 +36,9 @@
   function tema() {
     const r = document.documentElement; r.style.setProperty('--c', S.warna); r.style.setProperty('--on', terang(S.warna) ? '#14181a' : '#ffffff');
     r.classList.toggle('dark', S.mode === 'dark'); $('warna').value = S.warna; $('mode').value = S.mode;
-    r.style.setProperty('--fs', ({ s: 15, m: 17, l: 20, xl: 23 }[S.font] || 17) + 'px'); $('font').value = S.font;
+    r.style.setProperty('--fs', ({ xs: 11, s: 13, m: 15, l: 18, xl: 21 }[S.font] || 15) + 'px'); $('font').value = S.font;
+    if (S.warnaHuruf) r.style.setProperty('--huruf', S.warnaHuruf); else r.style.removeProperty('--huruf');
+    $('warna-huruf').value = S.warnaHuruf || (S.mode === 'dark' ? '#f2f4f7' : '#14181a'); $('kontras').textContent = Warna.catatan(S.warnaHuruf, S.mode);
   }
   function pasangLogo() {
     logoImg.onload = () => { $('logo').style.visibility = 'visible'; gambarTunda(); };
@@ -122,7 +124,7 @@
   $('reset').onclick = e => {
     const b = e.target; if (!b.dataset.ok) { b.dataset.ok = 1; b.textContent = 'Tekan lagi untuk menghapus'; return; }
     delete b.dataset.ok; b.textContent = 'Hapus semua data';
-    S = { ...State.awal(), logo: S.logo, warna: S.warna, mode: S.mode, font: S.font }; muatFoto(); bangun(); perbarui(); $('set').close();
+    S = { ...State.awal(), logo: S.logo, warna: S.warna, mode: S.mode, font: S.font, warnaHuruf: S.warnaHuruf }; muatFoto(); bangun(); perbarui(); $('set').close();
   };
   $('nav').addEventListener('click', e => {
     const t = e.target.closest('button'); if (!t) return;
@@ -146,6 +148,8 @@
   $('xls').onclick = async () => { segarkan(); try { await Ekspor.excel(S, hasil.rows, hasil.pages, nama()); $('status-ekspor').textContent = ''; } catch (e) { $('status-ekspor').textContent = 'Gagal membuat Excel: ' + e.message; } };
 
   $('font').onchange = e => { S.font = e.target.value; tema(); simpan(); };
+  $('warna-huruf').oninput = e => { S.warnaHuruf = e.target.value; tema(); simpan(); };
+  $('huruf-otomatis').onclick = () => { S.warnaHuruf = ''; tema(); simpan(); };
 
   const SM = Simpanan.buat(localStorage);
   let tunggu = null;

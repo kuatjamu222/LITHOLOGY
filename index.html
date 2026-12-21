@@ -5,7 +5,8 @@
 <header><img id="logo" alt="Logo perusahaan"><h1>LITHOLOGY</h1><button id="gear" aria-label="Pengaturan">⚙</button></header>
 <dialog id="set"><h2>Pengaturan</h2>
 <label>Ganti logo<input type="file" id="file-logo" accept="image/*"></label><button id="logo-reset" class="sekunder">Logo bawaan</button>
-<label>Ukuran font<select id="font"><option value="s">Kecil</option><option value="m">Sedang</option><option value="l">Besar</option><option value="xl">Sangat besar</option></select></label>
+<label>Ukuran font<select id="font"><option value="xs">Sangat kecil</option><option value="s">Kecil</option><option value="m">Sedang</option><option value="l">Besar</option><option value="xl">Sangat besar</option></select></label>
+<label>Warna huruf<input type="color" id="warna-huruf"></label><button id="huruf-otomatis" class="sekunder">Warna huruf otomatis</button><p id="kontras" role="status"></p>
 <label>Warna tema<input type="color" id="warna"></label>
 <label>Mode<select id="mode"><option value="">Terang</option><option value="dark">Gelap</option></select></label>
 <button id="reset" class="bahaya">Hapus semua data</button><button id="tutup">Selesai</button></dialog>
@@ -21,5 +22,5 @@
 <nav id="nav"><button data-t="bagian-keterangan" class="on">Keterangan</button><button data-t="bagian-kedalaman">Kedalaman</button><button data-t="bagian-foto">Foto</button><button data-t="bagian-hasil">Hasil</button></nav>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/exceljs/4.4.0/exceljs.min.js"></script>
-<script src="hitung.js"></script><script src="tataletak.js"></script><script src="excel-data.js"></script><script src="state.js"></script><script src="gambar.js"></script><script src="ekspor.js"></script><script src="simpanan.js"></script><script src="zoom.js"></script><script src="app.js"></script>
+<script src="hitung.js"></script><script src="tataletak.js"></script><script src="excel-data.js"></script><script src="state.js"></script><script src="gambar.js"></script><script src="ekspor.js"></script><script src="warna.js"></script><script src="simpanan.js"></script><script src="zoom.js"></script><script src="app.js"></script>
 </body></html>
