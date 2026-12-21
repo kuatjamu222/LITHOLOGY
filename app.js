@@ -33,7 +33,10 @@
   }
 
   const terang = hex => { const n = parseInt(String(hex).slice(1), 16); return (0.299 * (n >> 16 & 255) + 0.587 * (n >> 8 & 255) + 0.114 * (n & 255)) > 160; };
+  function tetapkanTinggi() { const hd = document.querySelector('header'); if (hd && hd.offsetHeight) document.documentElement.style.setProperty('--tinggi-header', hd.offsetHeight + 'px'); }
+  if (globalThis.addEventListener) globalThis.addEventListener('resize', tetapkanTinggi);
   function tema() {
+    tetapkanTinggi();
     const r = document.documentElement; r.style.setProperty('--c', S.warna); r.style.setProperty('--on', terang(S.warna) ? '#14181a' : '#ffffff');
     r.classList.toggle('dark', S.mode === 'dark'); $('warna').value = S.warna; $('mode').value = S.mode;
     r.style.setProperty('--fs', ({ xs: 11, s: 13, m: 15, l: 18, xl: 21 }[S.font] || 15) + 'px'); $('font').value = S.font;

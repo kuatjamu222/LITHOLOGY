@@ -12,7 +12,7 @@ main{max-width:860px;margin:auto;padding:10px 12px}h2{margin:12px 0 8px;padding-
 label{display:block;font-size:.85em;font-weight:600}
 input,select{width:100%;min-height:max(40px,2.8em);margin-top:2px;padding:8px 10px;font:inherit;font-weight:400;background:var(--kartu);color:var(--huruf,var(--tinta));border:2px solid var(--garis);border-radius:6px}
 input[type=color]{padding:2px}input[type=file]{padding:10px 6px}
-button{min-height:max(40px,2.8em);margin:6px 8px 6px 0;padding:10px 18px;font:inherit;font-weight:700;border:0;border-radius:6px;background:var(--c);color:var(--on);cursor:pointer}
+button{min-height:40px;margin:6px 8px 6px 0;padding:10px 18px;font:inherit;font-weight:700;border:0;border-radius:6px;background:var(--c);color:var(--on);cursor:pointer}
 button.sekunder{background:var(--tinta);color:var(--kartu)}button.bahaya{background:var(--bahaya);color:#fff}
 :focus-visible{outline:4px solid var(--hijau);outline-offset:2px}
 .r{display:grid;grid-template-columns:48px 1fr 1fr 84px;gap:8px;align-items:end;margin:8px 0}.r b{padding-bottom:12px}.r output{padding-bottom:12px;font-weight:700;text-align:right}
@@ -22,12 +22,13 @@ button.sekunder{background:var(--tinta);color:var(--kartu)}button.bahaya{backgro
 canvas{width:100%;display:block;margin:10px 0;background:#fff;border:1px solid var(--garis)}
 footer{padding:16px;text-align:center;font-size:.85em}
 nav{position:fixed;left:0;right:0;bottom:0;z-index:6;display:flex;padding-bottom:env(safe-area-inset-bottom);background:var(--kartu);border-top:4px solid var(--c)}
-nav button{flex:1;min-height:64px;margin:0;border-radius:0;background:transparent;color:var(--tinta);font-size:15px}nav button.on{background:var(--c);color:var(--on)}
+nav button{flex:1 1 0;min-width:0;min-height:64px;margin:0;padding:10px 2px;border-radius:0;background:transparent;color:var(--tinta);font-size:clamp(11px,3.4vw,15px);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}nav button.on{background:var(--c);color:var(--on)}
 dialog{width:min(380px,92vw);padding:16px;background:var(--kartu);color:var(--huruf,var(--tinta));border:3px solid var(--c)}dialog::backdrop{background:#000a}dialog label{margin-bottom:12px}
-.vv header,.vv nav{position:fixed;top:0;left:0;right:auto;width:100%;transform-origin:0 0}.vv nav{bottom:auto}.vv body{padding-top:68px}
+.vv header,.vv nav{position:fixed;top:0;left:0;right:auto;width:100%;transform-origin:0 0}.vv nav{bottom:auto}.vv body{padding-top:var(--tinggi-header,68px)}
 #layar-penuh,#penuh-tutup{display:none}
 .penuh #layar-penuh{display:block;position:fixed;top:0;left:0;right:0;bottom:0;z-index:10;overflow:auto;background:#1a1a1a;-webkit-overflow-scrolling:touch}
 #layar-penuh canvas{width:100%;margin:0 0 6px;border:0}
 .penuh #penuh-tutup{display:block;position:fixed;top:8px;right:8px;z-index:11;min-height:48px;margin:0;background:#000;color:#fff;border:2px solid #fff}
 .vv #penuh-tutup{top:0;left:0;right:auto;transform-origin:0 0}
 .penuh body{overflow:hidden}
+main button,dialog button{min-height:max(40px,2.8em)}
